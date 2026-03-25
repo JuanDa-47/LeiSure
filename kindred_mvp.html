@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kindred</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rust: #C4522A;
+  --rust-light: rgba(196,82,42,0.12);
+  --forest: #2A4A3A;
+  --forest-light: rgba(42,74,58,0.1);
+  --sand: #F5EDE0;
+  --clay: #E8D5C0;
+  --ink: #1A1410;
+  --gold: #D4A853;
+  --gold-light: rgba(212,168,83,0.15);
+  --sage: #7A9E8A;
+  --white: #FFFFFF;
+  --gray: #8a8278;
+  --gray-light: #f0ebe4;
+  --border: rgba(26,20,16,0.1);
+  --shadow: 0 4px 24px rgba(26,20,16,0.08);
+  --shadow-lg: 0 16px 48px rgba(26,20,16,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--sand);
+  color:var(--ink);
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;height:100vh;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* ── AUTH SCREENS ── */
+#screen-splash{
+  background:var(--ink);
+  align-items:center;
+  justify-content:center;
+  gap:1rem;
+}
+.splash-logo{
+  font-family:'Playfair Display',serif;
+  font-size:4rem;
+  font-weight:900;
+  color:var(--sand);
+  letter-spacing:-0.03em;
+}
+.splash-logo span{color:var(--rust);}
+.splash-tag{color:rgba(245,237,224,0.5);font-size:0.9rem;letter-spacing:0.1em;text-transform:uppercase;}
+.splash-loader{
+  width:40px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin-top:2rem;overflow:hidden;
+}
+.splash-loader-bar{
+  height:100%;width:0%;background:var(--rust);border-radius:2px;
+  animation:loadBar 1.5s ease forwards;
+}
+@keyframes loadBar{to{width:100%;}}
+
+#screen-auth{
+  background:var(--sand);
+  overflow-y:auto;
+}
+.auth-hero{
+  background:var(--ink);
+  padding:3rem 2rem 4rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.auth-hero::before{
+  content:'';position:absolute;
+  bottom:-40px;left:-10%;width:120%;height:80px;
+  background:var(--sand);border-radius:50% 50% 0 0;
+}
+.auth-logo{
+  font-family:'Playfair Display',serif;
+  font-size:2.5rem;font-weight:900;
+  color:var(--sand);margin-bottom:0.3rem;
+}
+.auth-logo span{color:var(--rust);}
+.auth-tagline{color:rgba(245,237,224,0.5);font-size:0.85rem;}
+.auth-container{padding:2.5rem 1.5rem;max-width:400px;margin:0 auto;}
+.auth-tabs{display:flex;background:var(--clay);border-radius:12px;padding:4px;margin-bottom:2rem;}
+.auth-tab{
+  flex:1;padding:0.6rem;border:none;background:transparent;
+  border-radius:8px;font-family:'DM Sans',sans-serif;
+  font-size:0.88rem;font-weight:500;cursor:pointer;
+  color:var(--gray);transition:all 0.2s;
+}
+.auth-tab.active{background:white;color:var(--ink);box-shadow:var(--shadow);}
+.auth-form{display:flex;flex-direction:column;gap:1rem;}
+.auth-form.hidden{display:none;}
+.field-label{font-size:0.78rem;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+.field-input{
+  width:100%;padding:0.85rem 1rem;
+  border:1.5px solid var(--border);border-radius:12px;
+  background:white;font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;color:var(--ink);outline:none;
+  transition:border-color 0.2s;
+}
+.field-input:focus{border-color:var(--rust);}
+.btn-primary{
+  width:100%;padding:1rem;
+  background:var(--rust);color:white;
+  border:none;border-radius:100px;
+  font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;
+  cursor:pointer;transition:all 0.25s;
+  box-shadow:0 4px 20px rgba(196,82,42,0.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(196,82,42,0.35);}
+.btn-secondary{
+  width:100%;padding:0.9rem;
+  background:transparent;color:var(--ink);
+  border:1.5px solid var(--border);border-radius:100px;
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-secondary:hover{border-color:var(--rust);color:var(--rust);}
+
+/* ── ONBOARDING ── */
+#screen-onboarding{background:var(--sand);overflow-y:auto;}
+.onb-header{
+  background:var(--rust);padding:2rem 1.5rem 1.5rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.onb-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:900;color:white;
+}
+.onb-sub{color:rgba(255,255,255,0.65);font-size:0.8rem;}
+.onb-progress{display:flex;gap:4px;margin-top:1rem;}
+.onb-dot{
+  flex:1;height:3px;background:rgba(255,255,255,0.3);border-radius:2px;
+  transition:background 0.3s;
+}
+.onb-dot.done{background:white;}
+.onb-body{padding:1.5rem;}
+.onb-section-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;margin-bottom:1rem;
+}
+/* Avatar picker */
+.avatar-grid{display:flex;flex-wrap:wrap;gap:0.8rem;margin-bottom:1.5rem;}
+.avatar-opt{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;cursor:pointer;
+  border:3px solid transparent;transition:all 0.2s;
+  background:var(--clay);
+}
+.avatar-opt.selected{border-color:var(--rust);transform:scale(1.1);}
+/* Hobby grid */
+.hobby-grid{display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1.5rem;}
+.hobby-opt{
+  display:flex;align-items:center;gap:0.4rem;
+  padding:0.5rem 1rem;border-radius:100px;
+  border:1.5px solid var(--border);background:white;
+  font-size:0.82rem;cursor:pointer;transition:all 0.2s;
+}
+.hobby-opt:hover{border-color:var(--rust);}
+.hobby-opt.selected{
+  background:var(--rust);color:white;border-color:var(--rust);
+}
+/* Depth selector */
+.depth-opts{display:flex;gap:0.6rem;margin-bottom:1.5rem;}
+.depth-opt{
+  flex:1;padding:0.8rem 0.5rem;text-align:center;
+  border:1.5px solid var(--border);border-radius:14px;
+  background:white;cursor:pointer;font-size:0.8rem;
+  transition:all 0.2s;
+}
+.depth-opt .d-icon{font-size:1.4rem;display:block;margin-bottom:0.3rem;}
+.depth-opt.selected{border-color:var(--rust);background:var(--rust-light);}
+
+/* ── MAIN APP ── */
+#screen-app{background:var(--sand);}
+.app-content{
+  flex:1;overflow-y:auto;
+  padding-bottom:70px;
+}
+/* Bottom Nav */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:white;border-top:1px solid var(--border);
+  display:flex;z-index:100;
+  padding:0.4rem 0 calc(0.4rem + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 20px rgba(0,0,0,0.06);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:0.15rem;
+  padding:0.5rem;cursor:pointer;
+  color:var(--gray);font-size:0.65rem;font-weight:500;
+  transition:color 0.2s;position:relative;
+}
+.nav-item.active{color:var(--rust);}
+.nav-icon{font-size:1.35rem;line-height:1;}
+.nav-badge{
+  position:absolute;top:4px;right:calc(50% - 16px);
+  background:var(--rust);color:white;
+  width:16px;height:16px;border-radius:50%;
+  font-size:0.6rem;display:flex;align-items:center;justify-content:center;
+  font-weight:700;
+}
+
+/* ── TAB VIEWS ── */
+.tab-view{display:none;}
+.tab-view.active{display:block;}
+
+/* ── DISCOVER (SWIPE) ── */
+.discover-header{
+  padding:1.2rem 1.5rem 0.8rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.discover-header h2{
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;font-weight:900;
+}
+.filter-btn{
+  width:40px;height:40px;border-radius:50%;
+  background:white;border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:all 0.2s;
+}
+.filter-btn:hover{border-color:var(--rust);}
+
+/* Card Stack */
+.card-area{
+  position:relative;height:460px;
+  padding:0 1.5rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.swipe-card{
+  position:absolute;
+  width:calc(100% - 3rem);
+  max-width:360px;
+  background:white;
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:var(--shadow-lg);
+  cursor:grab;
+  user-select:none;
+  transition:transform 0.15s ease;
+  will-change:transform;
+}
+.swipe-card:nth-child(2){
+  transform:scale(0.95) translateY(16px);
+  z-index:1;opacity:0.8;
+}
+.swipe-card:nth-child(3){
+  transform:scale(0.9) translateY(28px);
+  z-index:0;opacity:0.6;
+}
+.swipe-card:nth-child(1){z-index:3;}
+.card-banner{
+  height:180px;display:flex;align-items:center;justify-content:center;
+  font-size:4rem;position:relative;
+}
+.match-pct{
+  position:absolute;top:12px;right:12px;
+  background:white;border-radius:100px;
+  padding:0.3rem 0.7rem;
+  font-size:0.75rem;font-weight:700;color:var(--rust);
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+.card-info{padding:1.2rem;}
+.card-name-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.3rem;}
+.card-name{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;}
+.card-age{color:var(--gray);font-size:0.9rem;}
+.card-loc{color:var(--gray);font-size:0.78rem;margin-bottom:0.8rem;}
+.card-depth{
+  display:inline-flex;align-items:center;gap:0.3rem;
+  background:var(--gold-light);color:#9A7430;
+  padding:0.25rem 0.7rem;border-radius:100px;
+  font-size:0.72rem;font-weight:600;margin-bottom:0.8rem;
+}
+.card-hobbies{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.8rem;}
+.htag{
+  background:var(--rust-light);color:var(--rust);
+  padding:0.25rem 0.7rem;border-radius:100px;
+  font-size:0.72rem;font-weight:500;
+}
+.htag.g{background:var(--forest-light);color:var(--forest);}
+.card-bio{font-size:0.82rem;color:var(--gray);line-height:1.5;}
+
+/* Swipe labels */
+.swipe-label{
+  position:absolute;top:30px;padding:0.4rem 1rem;
+  border-radius:8px;font-weight:700;font-size:1.1rem;
+  opacity:0;pointer-events:none;transition:opacity 0.1s;z-index:10;
+}
+.label-like{right:20px;border:3px solid #22c55e;color:#22c55e;transform:rotate(15deg);}
+.label-pass{left:20px;border:3px solid #ef4444;color:#ef4444;transform:rotate(-15deg);}
+
+/* Action buttons */
+.swipe-actions{
+  display:flex;justify-content:center;gap:1.2rem;
+  padding:1.2rem 1.5rem;
+}
+.action-btn{
+  border:none;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;transition:all 0.2s;
+}
+.action-btn:hover{transform:scale(1.1);}
+.btn-pass{width:52px;height:52px;background:#FFE4E4;}
+.btn-super{width:44px;height:44px;background:var(--gold-light);}
+.btn-like{width:52px;height:52px;background:#E4F4E8;}
+
+/* No more cards */
+.no-cards{
+  text-align:center;padding:3rem 2rem;
+  display:none;
+}
+.no-cards h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:0.5rem;}
+.no-cards p{color:var(--gray);font-size:0.88rem;}
+
+/* ── MATCHES ── */
+.matches-header{padding:1.2rem 1.5rem 0;}
+.matches-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;}
+.matches-row{
+  display:flex;gap:1rem;padding:1rem 1.5rem;
+  overflow-x:auto;scrollbar-width:none;
+}
+.matches-row::-webkit-scrollbar{display:none;}
+.match-bubble{
+  display:flex;flex-direction:column;align-items:center;
+  gap:0.4rem;flex-shrink:0;cursor:pointer;
+}
+.match-avatar{
+  width:58px;height:58px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;border:3px solid var(--rust);
+  background:var(--clay);position:relative;
+  transition:transform 0.2s;
+}
+.match-avatar:hover{transform:scale(1.05);}
+.match-avatar .new-dot{
+  position:absolute;bottom:2px;right:2px;
+  width:10px;height:10px;border-radius:50%;
+  background:#22c55e;border:2px solid white;
+}
+.match-name{font-size:0.72rem;font-weight:500;color:var(--ink);text-align:center;max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* Conversations list */
+.conv-list{padding:0 1rem;}
+.conv-item{
+  display:flex;align-items:center;gap:0.9rem;
+  padding:0.9rem 0.5rem;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background 0.15s;
+  border-radius:12px;
+}
+.conv-item:hover{background:rgba(196,82,42,0.04);}
+.conv-avatar{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;background:var(--clay);
+}
+.conv-info{flex:1;min-width:0;}
+.conv-name{font-weight:600;font-size:0.9rem;margin-bottom:0.15rem;}
+.conv-preview{font-size:0.8rem;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.conv-meta{text-align:right;}
+.conv-time{font-size:0.7rem;color:var(--gray);}
+.conv-unread{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--rust);color:white;
+  width:18px;height:18px;border-radius:50%;
+  font-size:0.65rem;font-weight:700;margin-top:0.2rem;
+}
+.empty-state{text-align:center;padding:3rem 2rem;color:var(--gray);}
+.empty-state .e-icon{font-size:3rem;margin-bottom:0.8rem;}
+.empty-state h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink);margin-bottom:0.4rem;}
+.empty-state p{font-size:0.83rem;line-height:1.5;}
+
+/* ── CHAT MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,20,16,0.5);
+  z-index:200;display:none;align-items:flex-end;
+}
+.modal-overlay.open{display:flex;}
+.chat-modal{
+  background:var(--sand);
+  width:100%;height:92vh;border-radius:24px 24px 0 0;
+  display:flex;flex-direction:column;
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.chat-header{
+  padding:1rem 1.2rem;
+  display:flex;align-items:center;gap:0.8rem;
+  background:white;border-radius:24px 24px 0 0;
+  border-bottom:1px solid var(--border);
+}
+.chat-back{
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:var(--gray-light);cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.chat-avatar-sm{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;background:var(--clay);flex-shrink:0;
+}
+.chat-header-info{flex:1;}
+.chat-header-name{font-weight:600;font-size:0.95rem;}
+.chat-header-hobbies{font-size:0.72rem;color:var(--gray);}
+.chat-messages{
+  flex:1;overflow-y:auto;padding:1rem;
+  display:flex;flex-direction:column;gap:0.7rem;
+}
+.msg{max-width:75%;word-break:break-word;}
+.msg.me{align-self:flex-end;}
+.msg.them{align-self:flex-start;}
+.msg-bubble{
+  padding:0.7rem 1rem;border-radius:18px;
+  font-size:0.88rem;line-height:1.5;
+}
+.msg.me .msg-bubble{background:var(--rust);color:white;border-bottom-right-radius:4px;}
+.msg.them .msg-bubble{background:white;color:var(--ink);border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.msg-time{font-size:0.65rem;color:var(--gray);margin-top:0.2rem;text-align:right;}
+.msg.them .msg-time{text-align:left;}
+.chat-input-row{
+  display:flex;gap:0.6rem;padding:0.8rem;
+  background:white;border-top:1px solid var(--border);
+}
+.chat-input{
+  flex:1;padding:0.7rem 1rem;
+  border:1.5px solid var(--border);border-radius:100px;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  outline:none;background:var(--sand);color:var(--ink);
+}
+.chat-input:focus{border-color:var(--rust);}
+.send-btn{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--rust);border:none;
+  color:white;font-size:1.1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all 0.2s;
+}
+.send-btn:hover{transform:scale(1.05);}
+
+/* ── GROUPS ── */
+.groups-header{padding:1.2rem 1.5rem;}
+.groups-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.2rem;}
+.groups-sub{font-size:0.82rem;color:var(--gray);}
+.groups-tabs{
+  display:flex;gap:0;padding:0 1.5rem 1rem;
+  border-bottom:1px solid var(--border);
+}
+.gtab{
+  padding:0.5rem 1rem;cursor:pointer;
+  font-size:0.85rem;font-weight:500;
+  color:var(--gray);border-bottom:2px solid transparent;
+  transition:all 0.2s;
+}
+.gtab.active{color:var(--rust);border-bottom-color:var(--rust);}
+.groups-list{padding:1rem 1.5rem;display:flex;flex-direction:column;gap:1rem;}
+.group-card{
+  background:white;border-radius:20px;
+  overflow:hidden;box-shadow:var(--shadow);
+  cursor:pointer;transition:all 0.2s;
+}
+.group-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.group-banner{
+  height:90px;display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;
+}
+.group-body{padding:1rem;}
+.group-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:0.3rem;}
+.group-meta{font-size:0.75rem;color:var(--gray);margin-bottom:0.6rem;}
+.group-tags{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.gtag{
+  background:var(--gray-light);color:var(--gray);
+  padding:0.2rem 0.6rem;border-radius:100px;font-size:0.7rem;
+}
+.group-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:0.8rem;
+}
+.members-preview{display:flex;gap:-4px;}
+.member-dot{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;border:2px solid white;margin-left:-6px;
+  background:var(--clay);
+}
+.member-dot:first-child{margin-left:0;}
+.join-btn{
+  padding:0.35rem 1rem;border-radius:100px;
+  border:1.5px solid var(--rust);background:transparent;
+  color:var(--rust);font-size:0.78rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;
+}
+.join-btn:hover,.join-btn.joined{background:var(--rust);color:white;}
+
+/* ── EVENTS ── */
+.events-header{padding:1.2rem 1.5rem;}
+.events-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.2rem;}
+.events-sub{font-size:0.82rem;color:var(--gray);}
+.events-list{padding:0 1.5rem;display:flex;flex-direction:column;gap:1rem;}
+.event-card{
+  background:white;border-radius:20px;
+  display:flex;overflow:hidden;
+  box-shadow:var(--shadow);cursor:pointer;
+  transition:all 0.2s;
+}
+.event-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.event-date-side{
+  min-width:64px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--rust);color:white;padding:1rem 0.5rem;
+}
+.event-month{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.8;}
+.event-day{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;line-height:1;}
+.event-body{padding:0.9rem;flex:1;}
+.event-name{font-weight:600;font-size:0.9rem;margin-bottom:0.3rem;}
+.event-location{font-size:0.75rem;color:var(--gray);margin-bottom:0.5rem;}
+.event-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;}
+.event-footer{display:flex;align-items:center;justify-content:space-between;}
+.event-attendees{font-size:0.72rem;color:var(--gray);}
+.attend-btn{
+  padding:0.3rem 0.9rem;border-radius:100px;
+  border:1.5px solid var(--forest);background:transparent;
+  color:var(--forest);font-size:0.75rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;
+}
+.attend-btn:hover,.attend-btn.going{background:var(--forest);color:white;}
+
+/* ── PROFILE ── */
+.profile-view{padding-bottom:2rem;}
+.profile-top{
+  background:var(--ink);padding:2.5rem 1.5rem 1.5rem;
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;
+}
+.profile-avatar-big{
+  width:90px;height:90px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.8rem;background:var(--clay);
+  border:4px solid var(--rust);margin-bottom:0.8rem;
+}
+.profile-name{
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;font-weight:900;color:white;
+}
+.profile-username{color:rgba(245,237,224,0.5);font-size:0.82rem;margin-top:0.2rem;}
+.profile-depth-badge{
+  display:inline-flex;align-items:center;gap:0.3rem;
+  background:rgba(212,168,83,0.2);color:var(--gold);
+  padding:0.3rem 1rem;border-radius:100px;
+  font-size:0.78rem;font-weight:600;margin-top:0.7rem;
+}
+.profile-stats-row{
+  display:flex;gap:0;background:white;
+  border-bottom:1px solid var(--border);
+}
+.pstat{
+  flex:1;text-align:center;padding:1rem 0.5rem;
+  border-right:1px solid var(--border);
+}
+.pstat:last-child{border-right:none;}
+.pstat-num{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:700;color:var(--rust);display:block;
+}
+.pstat-label{font-size:0.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:0.05em;}
+.profile-section{padding:1.2rem 1.5rem;}
+.psection-title{
+  font-size:0.75rem;font-weight:700;color:var(--gray);
+  text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;
+}
+.edit-btn{
+  display:flex;align-items:center;justify-content:center;gap:0.4rem;
+  width:100%;padding:0.85rem;
+  border:1.5px solid var(--border);border-radius:12px;
+  background:white;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;
+  color:var(--ink);transition:all 0.2s;
+}
+.edit-btn:hover{border-color:var(--rust);color:var(--rust);}
+.logout-btn{
+  width:calc(100% - 3rem);margin:0 1.5rem;padding:0.9rem;
+  border:1.5px solid rgba(196,82,42,0.25);border-radius:12px;
+  background:rgba(196,82,42,0.05);color:var(--rust);
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;
+  cursor:pointer;transition:all 0.2s;display:block;
+}
+.logout-btn:hover{background:rgba(196,82,42,0.12);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;top:1rem;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--ink);color:white;
+  padding:0.7rem 1.5rem;border-radius:100px;
+  font-size:0.85rem;font-weight:500;
+  z-index:999;transition:transform 0.35s ease;
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── MATCH ANIMATION ── */
+.match-popup{
+  position:fixed;inset:0;background:rgba(26,20,16,0.75);
+  z-index:300;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:1rem;
+}
+.match-popup.open{display:flex;animation:fadeIn 0.3s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.match-popup-title{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;font-weight:900;color:white;text-align:center;
+}
+.match-popup-title em{color:var(--gold);font-style:italic;}
+.match-avatars-row{
+  display:flex;align-items:center;gap:1rem;
+}
+.match-av{
+  width:80px;height:80px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;background:var(--clay);
+  border:4px solid var(--gold);
+}
+.match-heart{font-size:2rem;}
+.match-popup-sub{color:rgba(255,255,255,0.65);font-size:0.9rem;text-align:center;max-width:260px;}
+.match-popup-actions{display:flex;flex-direction:column;gap:0.7rem;width:220px;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeInUp 0.4s ease both;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-logo">Kind<span>red</span></div>
+  <div class="splash-tag">Conecta por tus pasiones</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- AUTH removed - direct entry -->
+
+<!-- ONBOARDING removed - direct entry -->
+
+<!-- MAIN APP -->
+<div id="screen-app" class="screen">
+  <div class="app-content">
+
+    <!-- DISCOVER TAB -->
+    <div class="tab-view active" id="tab-discover">
+      <div class="discover-header">
+        <h2>Descubrir ✨</h2>
+        <button class="filter-btn" onclick="showToast('Filtros próximamente')">⚙️</button>
+      </div>
+      <div class="card-area" id="card-area">
+        <!-- cards injected by JS -->
+        <div class="swipe-label label-like" id="label-like">MATCH ♥</div>
+        <div class="swipe-label label-pass" id="label-pass">PASAR ✕</div>
+      </div>
+      <div class="no-cards" id="no-cards">
+        <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+        <h3>¡Has visto a todos!</h3>
+        <p>Vuelve mañana para nuevos perfiles.<br>Mientras, explora grupos y eventos.</p>
+      </div>
+      <div class="swipe-actions" id="swipe-actions">
+        <button class="action-btn btn-pass" onclick="swipeCard('pass')">✕</button>
+        <button class="action-btn btn-super" onclick="swipeCard('super')">⭐</button>
+        <button class="action-btn btn-like" onclick="swipeCard('like')">♥</button>
+      </div>
+    </div>
+
+    <!-- MATCHES TAB -->
+    <div class="tab-view" id="tab-matches">
+      <div class="matches-header">
+        <h2>Chats 💬</h2>
+      </div>
+      <div id="new-matches-row" class="matches-row"></div>
+      <div class="conv-list" id="conv-list"></div>
+      <div class="empty-state" id="matches-empty" style="display:none;">
+        <div class="e-icon">💫</div>
+        <h3>Aún no tienes matches</h3>
+        <p>Sigue descubriendo personas y da like cuando alguien te llame la atención.</p>
+      </div>
+    </div>
+
+    <!-- GROUPS TAB -->
+    <div class="tab-view" id="tab-groups">
+      <div class="groups-header">
+        <h2>Comunidades 👥</h2>
+        <div class="groups-sub">Únete a grupos que comparten tus intereses</div>
+      </div>
+      <div class="groups-tabs">
+        <div class="gtab active" onclick="filterGroups('all',this)">Todos</div>
+        <div class="gtab" onclick="filterGroups('mine',this)">Mis grupos</div>
+        <div class="gtab" onclick="filterGroups('new',this)">Nuevos</div>
+      </div>
+      <div class="groups-list" id="groups-list"></div>
+    </div>
+
+    <!-- EVENTS TAB -->
+    <div class="tab-view" id="tab-events">
+      <div class="events-header">
+        <h2>Eventos 🗓️</h2>
+        <div class="events-sub">Meetups cerca de ti</div>
+      </div>
+      <div class="events-list" id="events-list" style="padding-bottom:1rem;"></div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab-view" id="tab-profile">
+      <div class="profile-view">
+        <div class="profile-top">
+          <div class="profile-avatar-big" id="p-avatar"></div>
+          <div class="profile-name" id="p-name"></div>
+          <div class="profile-username" id="p-username"></div>
+          <div class="profile-depth-badge" id="p-depth"></div>
+        </div>
+        <div class="profile-stats-row">
+          <div class="pstat"><span class="pstat-num" id="ps-matches">0</span><span class="pstat-label">Matches</span></div>
+          <div class="pstat"><span class="pstat-num" id="ps-hobbies">0</span><span class="pstat-label">Hobbies</span></div>
+          <div class="pstat"><span class="pstat-num" id="ps-groups">0</span><span class="pstat-label">Grupos</span></div>
+        </div>
+        <div class="profile-section">
+          <div class="psection-title">Mis hobbies</div>
+          <div class="hobby-grid" id="p-hobbies"></div>
+        </div>
+        <div class="profile-section">
+          <div class="psection-title">Bio</div>
+          <p style="font-size:0.88rem;color:var(--gray);line-height:1.6;" id="p-bio"></p>
+        </div>
+        <div class="profile-section">
+          <div class="psection-title">Configuración</div>
+          <button class="edit-btn" onclick="showToast('Edición de perfil próximamente')">✏️ Editar perfil</button>
+        </div>
+        <button class="logout-btn" onclick="resetDemo()">🔄 Resetear demo</button>
+      </div>
+    </div>
+
+  </div><!-- end app-content -->
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('discover')" id="nav-discover">
+      <span class="nav-icon">🔍</span><span>Descubrir</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('matches')" id="nav-matches">
+      <span class="nav-icon">💬</span><span>Chats</span>
+      <div class="nav-badge" id="chat-badge" style="display:none;">0</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('groups')" id="nav-groups">
+      <span class="nav-icon">👥</span><span>Grupos</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('events')" id="nav-events">
+      <span class="nav-icon">🗓️</span><span>Eventos</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('profile')" id="nav-profile">
+      <span class="nav-icon">👤</span><span>Perfil</span>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT MODAL -->
+<div class="modal-overlay" id="chat-modal">
+  <div class="chat-modal">
+    <div class="chat-header">
+      <button class="chat-back" onclick="closeChat()">←</button>
+      <div class="chat-avatar-sm" id="chat-avatar-sm"></div>
+      <div class="chat-header-info">
+        <div class="chat-header-name" id="chat-header-name"></div>
+        <div class="chat-header-hobbies" id="chat-header-hobbies"></div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCH POPUP -->
+<div class="match-popup" id="match-popup">
+  <div class="match-popup-title">¡Es un <em>Match!</em> 🎉</div>
+  <div class="match-avatars-row">
+    <div class="match-av" id="mp-my-av"></div>
+    <div class="match-heart">♥</div>
+    <div class="match-av" id="mp-their-av"></div>
+  </div>
+  <div class="match-popup-sub" id="mp-sub"></div>
+  <div class="match-popup-actions">
+    <button class="btn-primary" onclick="openMatchChat()">Enviar mensaje 💬</button>
+    <button class="btn-secondary" onclick="closeMatchPopup()">Seguir descubriendo</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════
+//  DATA
+// ═══════════════════════════════
+const AVATARS = ['🧑','👩','🧔','👱','🧕','👨‍🦱','👩‍🦰','🧑‍🦳','🧑‍🦲','👩‍🦳','🧑‍🎨','👩‍💻'];
+
+const ALL_HOBBIES = [
+  {e:'🎸',n:'Guitarra'},{e:'📷',n:'Fotografía'},{e:'🧗',n:'Escalada'},
+  {e:'🎨',n:'Pintura'},{e:'🌱',n:'Jardinería'},{e:'🍞',n:'Pan artesanal'},
+  {e:'♟️',n:'Ajedrez'},{e:'🎭',n:'Teatro'},{e:'🚴',n:'Ciclismo'},
+  {e:'🧘',n:'Meditación'},{e:'📚',n:'Lectura'},{e:'🎬',n:'Cine'},
+  {e:'🧶',n:'Tejido'},{e:'🎻',n:'Música clásica'},{e:'🏄',n:'Surf'},
+  {e:'🍳',n:'Cocina'},{e:'🎲',n:'Board games'},{e:'✍️',n:'Escritura'},
+  {e:'🎤',n:'Canto'},{e:'🏕️',n:'Camping'},{e:'🌌',n:'Astronomía'},
+  {e:'🤿',n:'Buceo'},{e:'💃',n:'Salsa'},{e:'🎙️',n:'Podcast'},
+  {e:'🧪',n:'Ciencia DIY'},{e:'🪴',n:'Plantas'},{e:'🎯',n:'Tiro con arco'},
+];
+
+const GOALS = [
+  {e:'🤝',n:'Hacer amigos'},{e:'🎓',n:'Aprender algo nuevo'},
+  {e:'🌍',n:'Intercambio cultural'},{e:'🎉',n:'Salir y divertirme'},
+  {e:'🤗',n:'Enseñar lo que sé'},{e:'💼',n:'Networking creativo'},
+];
+
+const FAKE_PROFILES = [
+  {id:'p1',name:'Valentina',age:28,city:'Bogotá',avatar:'👩',hobbies:['Fotografía','Escalada','Meditación'],depth:'Apasionada',bio:'Fotógrafa de naturaleza. Los domingos los paso en La Calera con la cámara. ¿Vienes?',color:'#2A4A3A'},
+  {id:'p2',name:'Martín',age:31,city:'Medellín',avatar:'🧔',hobbies:['Ajedrez','Podcast','Escritura'],depth:'Experto',bio:'Llevo 5 años grabando un podcast de historia latinoamericana. Gran jugador de ajedrez también.',color:'#4A2A8A'},
+  {id:'p3',name:'Isabela',age:25,city:'Bogotá',avatar:'👩‍🦰',hobbies:['Pintura','Teatro','Salsa'],depth:'Apasionada',bio:'Artista plástica de día, bailarina de noche. Busco personas que quieran explorar juntos.',color:'#C4522A'},
+  {id:'p4',name:'Camilo',age:33,city:'Cali',avatar:'👨‍🦱',hobbies:['Ciclismo','Camping','Astronomía'],depth:'Explorador',bio:'Ciclista de ruta. Organizo salidas grupales los sábados. El próximo destino: la Sierra Nevada.',color:'#1A4A6A'},
+  {id:'p5',name:'Sofía',age:27,city:'Bogotá',avatar:'🧑‍🎨',hobbies:['Cocina','Pan artesanal','Lectura'],depth:'Apasionada',bio:'Chef amateur obsesionada con la masa madre. Mi apartamento huele siempre a pan recién horneado.',color:'#6A3A1A'},
+  {id:'p6',name:'Diego',age:29,city:'Barranquilla',avatar:'🧑',hobbies:['Guitar','Canto','Podcast'],depth:'Experto',bio:'Músico independiente. Busco colaboradores para proyectos creativos y explorar géneros juntos.',color:'#2A5A4A'},
+  {id:'p7',name:'Laura',age:26,city:'Bogotá',avatar:'👱',hobbies:['Yoga','Plantas','Meditación'],depth:'Explorador',bio:'Explorando el bienestar desde adentro. Mi balcón es una jungla urbana de 60 plantas.',color:'#4A6A2A'},
+  {id:'p8',name:'Andrés',age:34,city:'Bogotá',avatar:'🧔',hobbies:['Astronomía','Ciencia DIY','Board games'],depth:'Experto',bio:'Astrónomo aficionado. Organizo noches de observación en la Sabana. Telescopio propio.',color:'#2A2A6A'},
+];
+
+const FAKE_GROUPS = [
+  {id:'g1',name:'Fotógrafos de Bogotá',emoji:'📷',color:'#2A4A3A',members:128,hobby:'Fotografía',tags:['Fotografía','Urbano','Naturaleza'],new:false},
+  {id:'g2',name:'Pan & Fermentación CO',emoji:'🍞',color:'#C4522A',members:64,hobby:'Pan artesanal',tags:['Cocina','Artesanal'],new:true},
+  {id:'g3',name:'Ajedrez Clásico',emoji:'♟️',color:'#1A1410',members:89,hobby:'Ajedrez',tags:['Ajedrez','Estrategia'],new:false},
+  {id:'g4',name:'Trail Running LATAM',emoji:'🏃',color:'#2A6A4A',members:213,hobby:'Ciclismo',tags:['Deporte','Outdoor'],new:false},
+  {id:'g5',name:'Astronomía Aficionada',emoji:'🌌',color:'#2A2A6A',members:47,hobby:'Astronomía',tags:['Ciencia','Noche'],new:true},
+  {id:'g6',name:'Teatro Independiente',emoji:'🎭',color:'#6A2A4A',members:73,hobby:'Teatro',tags:['Arte','Performance'],new:false},
+];
+
+const FAKE_EVENTS = [
+  {id:'e1',name:'Salida fotográfica: Monserrate',emoji:'📷',month:'ABR',day:'12',location:'Cerro Monserrate, Bogotá',tags:['Fotografía','Outdoor'],attendees:18,maxAttendees:25,hobby:'Fotografía'},
+  {id:'e2',name:'Taller de masa madre',emoji:'🍞',month:'ABR',day:'15',location:'La Soledad, Bogotá',tags:['Cocina','Artesanal'],attendees:8,maxAttendees:12,hobby:'Pan artesanal'},
+  {id:'e3',name:'Torneo de ajedrez casual',emoji:'♟️',month:'ABR',day:'19',location:'Parque El Virrey, Bogotá',tags:['Ajedrez'],attendees:22,maxAttendees:32,hobby:'Ajedrez'},
+  {id:'e4',name:'Noche de observación estelar',emoji:'🌌',month:'ABR',day:'22',location:'Sopó, Cundinamarca',tags:['Astronomía','Noche'],attendees:11,maxAttendees:15,hobby:'Astronomía'},
+  {id:'e5',name:'Jam de guitarra acústica',emoji:'🎸',month:'ABR',day:'26',location:'Usaquén, Bogotá',tags:['Música'],attendees:9,maxAttendees:20,hobby:'Guitarra'},
+  {id:'e6',name:'Book Club: Literatura colombiana',emoji:'📚',month:'MAY',day:'3',location:'Chapinero, Bogotá',tags:['Lectura','Cultura'],attendees:14,maxAttendees:20,hobby:'Lectura'},
+];
+
+// ═══════════════════════════════
+//  STATE & STORAGE
+// ═══════════════════════════════
+let state = {
+  currentUser: 'demo@kindred.app',
+  users: {},
+  matches: [],
+  joinedGroups: [],
+  goingEvents: [],
+  pendingMatch: null,
+};
+
+function save(){
+  try { localStorage.setItem('kindred_state', JSON.stringify(state)); } catch(e){}
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem('kindred_state');
+    if(raw){ const saved = JSON.parse(raw); state = {...state, ...saved}; }
+  } catch(e){}
+}
+
+// ═══════════════════════════════
+//  INIT
+// ═══════════════════════════════
+load();
+
+// Always ensure demo user exists
+if(!state.users['demo@kindred.app']){
+  state.users['demo@kindred.app'] = {
+    name:'Tú', city:'Bogotá', avatar:'🧑‍🎨',
+    bio:'Explorando el mundo a través de mis pasiones.',
+    age:27, hobbies:['Fotografía','Música clásica','Lectura','Cocina','Camping'],
+    depth:'Apasionado', goals:['Hacer amigos','Aprender algo nuevo']
+  };
+}
+state.currentUser = 'demo@kindred.app';
+
+setTimeout(function(){
+  showScreen('app');
+  initApp();
+}, 1400);
+
+// ═══════════════════════════════
+//  APP INIT
+// ═══════════════════════════════
+function initApp(){
+  buildCards();
+  renderMatches();
+  renderGroups('all');
+  renderEvents();
+  renderProfile();
+  updateChatBadge();
+}
+
+// ═══════════════════════════════
+//  DISCOVER / SWIPE
+// ═══════════════════════════════
+let dragState = null;
+
+function buildCards(){
+  const area = document.getElementById('card-area');
+  // Remove existing cards
+  area.querySelectorAll('.swipe-card').forEach(c=>c.remove());
+  const seen = state.matches.map(m=>m.userId);
+  const queue = FAKE_PROFILES.filter(p=>!seen.includes(p.id));
+  if(queue.length===0){
+    document.getElementById('no-cards').style.display='block';
+    document.getElementById('swipe-actions').style.display='none';
+    return;
+  }
+  document.getElementById('no-cards').style.display='none';
+  document.getElementById('swipe-actions').style.display='flex';
+  const show = queue.slice(0,3).reverse();
+  show.forEach((p,i)=>{
+    const card = createCard(p);
+    area.appendChild(card);
+  });
+  // Add drag to top card
+  addDrag(area.querySelector('.swipe-card:last-child'));
+}
+
+function createCard(p){
+  const user = state.users[state.currentUser];
+  const shared = user ? p.hobbies.filter(h=>user.hobbies.includes(h)) : [];
+  const pct = Math.min(99, 40 + shared.length*18 + Math.floor(Math.random()*10));
+  const card = document.createElement('div');
+  card.className = 'swipe-card';
+  card.dataset.id = p.id;
+  card.innerHTML = `
+    <div class="card-banner" style="background:linear-gradient(135deg,${p.color}cc,${p.color}88)">
+      <span style="font-size:4rem;">${p.avatar}</span>
+      <div class="match-pct">⚡ ${pct}% afinidad</div>
+    </div>
+    <div class="card-info">
+      <div class="card-name-row">
+        <div class="card-name">${p.name}</div>
+        <div class="card-age">${p.age} años</div>
+      </div>
+      <div class="card-loc">📍 ${p.city}</div>
+      <div class="card-depth">⭐ ${p.depth}</div>
+      <div class="card-hobbies">
+        ${p.hobbies.map((h,i)=>`<span class="htag${i%2===1?' g':''}">${h}</span>`).join('')}
+      </div>
+      <div class="card-bio">${p.bio}</div>
+    </div>
+  `;
+  return card;
+}
+
+function addDrag(card){
+  if(!card) return;
+  let startX, startY, curX=0;
+  card.addEventListener('mousedown', e=>{startX=e.clientX;startY=e.clientY;dragState=card;});
+  card.addEventListener('touchstart', e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;dragState=card;},{passive:true});
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('touchmove', onDrag,{passive:true});
+  document.addEventListener('mouseup', onDrop);
+  document.addEventListener('touchend', onDrop);
+}
+
+function onDrag(e){
+  if(!dragState) return;
+  const cx = e.touches?e.touches[0].clientX:e.clientX;
+  curX = cx - (dragState._startX||0);
+  if(!dragState._startX) dragState._startX = cx;
+  curX = cx - dragState._startX;
+  const rot = curX * 0.08;
+  dragState.style.transform = `translateX(${curX}px) rotate(${rot}deg)`;
+  const like = document.getElementById('label-like');
+  const pass = document.getElementById('label-pass');
+  like.style.opacity = Math.max(0, curX/100);
+  pass.style.opacity = Math.max(0, -curX/100);
+}
+
+function onDrop(e){
+  if(!dragState) return;
+  const card = dragState;
+  dragState = null;
+  card._startX = null;
+  const threshold = 90;
+  const tx = parseFloat(card.style.transform.match(/translateX\(([^p]+)/)?.[1]||0);
+  document.getElementById('label-like').style.opacity=0;
+  document.getElementById('label-pass').style.opacity=0;
+  if(tx > threshold){ finalSwipe(card,'like'); }
+  else if(tx < -threshold){ finalSwipe(card,'pass'); }
+  else { card.style.transform=''; card.style.transition='transform 0.3s'; setTimeout(()=>card.style.transition='',300); }
+}
+
+function swipeCard(action){
+  const top = document.querySelector('#card-area .swipe-card:last-child');
+  if(top) finalSwipe(top, action);
+}
+
+function finalSwipe(card, action){
+  const id = card.dataset.id;
+  card.style.transition = 'transform 0.4s ease, opacity 0.4s';
+  if(action==='like'||action==='super'){
+    card.style.transform = 'translateX(150%) rotate(20deg)';
+    const mutual = Math.random() > 0.45;
+    if(mutual){
+      const profile = FAKE_PROFILES.find(p=>p.id===id);
+      state.matches.push({userId:id, messages:[
+        {from:'them', text:`¡Hola! Vi que también te gusta ${profile.hobbies[0]} 😊`, time: timeStr()},
+      ]});
+      save();
+      showMatchPopup(profile);
+    } else {
+      showToast('Like enviado ✓');
+    }
+  } else {
+    card.style.transform = 'translateX(-150%) rotate(-20deg)';
+  }
+  card.style.opacity = '0';
+  setTimeout(()=>{
+    card.remove();
+    const area = document.getElementById('card-area');
+    const remaining = area.querySelectorAll('.swipe-card');
+    if(remaining.length===0){
+      const seen = state.matches.map(m=>m.userId);
+      const queue = FAKE_PROFILES.filter(p=>!seen.includes(p.id));
+      if(queue.length===0){
+        document.getElementById('no-cards').style.display='block';
+        document.getElementById('swipe-actions').style.display='none';
+      } else {
+        buildCards();
+      }
+    } else {
+      const newTop = area.querySelector('.swipe-card:last-child');
+      addDrag(newTop);
+    }
+    updateChatBadge();
+  },400);
+}
+
+// ═══════════════════════════════
+//  MATCH POPUP
+// ═══════════════════════════════
+function showMatchPopup(profile){
+  const user = state.users[state.currentUser];
+  document.getElementById('mp-my-av').textContent = user?.avatar||'🧑';
+  document.getElementById('mp-their-av').textContent = profile.avatar;
+  document.getElementById('mp-sub').textContent = `Tú y ${profile.name} comparten intereses en ${profile.hobbies.slice(0,2).join(' y ')}.`;
+  state.pendingMatch = profile;
+  document.getElementById('match-popup').classList.add('open');
+}
+
+function closeMatchPopup(){
+  document.getElementById('match-popup').classList.remove('open');
+  state.pendingMatch = null;
+  renderMatches();
+}
+
+function openMatchChat(){
+  document.getElementById('match-popup').classList.remove('open');
+  const p = state.pendingMatch;
+  state.pendingMatch = null;
+  renderMatches();
+  switchTab('matches');
+  setTimeout(()=>openChat(p.id),300);
+}
+
+// ═══════════════════════════════
+//  MATCHES & CHAT
+// ═══════════════════════════════
+function renderMatches(){
+  const row = document.getElementById('new-matches-row');
+  const list = document.getElementById('conv-list');
+  const empty = document.getElementById('matches-empty');
+  if(!state.matches.length){
+    row.innerHTML=''; list.innerHTML=''; empty.style.display='block'; return;
+  }
+  empty.style.display='none';
+  row.innerHTML = state.matches.map(m=>{
+    const p = FAKE_PROFILES.find(x=>x.id===m.userId);
+    const unread = m.messages.filter(msg=>msg.from==='them'&&!msg.read).length;
+    return `<div class="match-bubble" onclick="openChat('${p.id}')">
+      <div class="match-avatar">${p.avatar}${unread?'<div class="new-dot"></div>':''}</div>
+      <div class="match-name">${p.name}</div>
+    </div>`;
+  }).join('');
+  list.innerHTML = state.matches.map(m=>{
+    const p = FAKE_PROFILES.find(x=>x.id===m.userId);
+    const last = m.messages[m.messages.length-1];
+    const unread = m.messages.filter(msg=>msg.from==='them'&&!msg.read).length;
+    return `<div class="conv-item" onclick="openChat('${p.id}')">
+      <div class="conv-avatar">${p.avatar}</div>
+      <div class="conv-info">
+        <div class="conv-name">${p.name}</div>
+        <div class="conv-preview">${last?last.text:'Aún no hay mensajes'}</div>
+      </div>
+      <div class="conv-meta">
+        <div class="conv-time">${last?last.time:''}</div>
+        ${unread?`<div class="conv-unread">${unread}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateChatBadge(){
+  const total = state.matches.reduce((a,m)=>a+m.messages.filter(msg=>msg.from==='them'&&!msg.read).length,0);
+  const badge = document.getElementById('chat-badge');
+  badge.style.display = total ? 'flex' : 'none';
+  badge.textContent = total;
+}
+
+let currentMatchIdx = null;
+
+function openChat(userId){
+  currentMatchIdx = state.matches.findIndex(m=>m.userId===userId);
+  const match = state.matches[currentMatchIdx];
+  const p = FAKE_PROFILES.find(x=>x.id===userId);
+  // Mark as read
+  match.messages.forEach(msg=>{if(msg.from==='them') msg.read=true;});
+  save();
+  updateChatBadge();
+  renderMatches();
+  document.getElementById('chat-avatar-sm').textContent = p.avatar;
+  document.getElementById('chat-header-name').textContent = p.name;
+  document.getElementById('chat-header-hobbies').textContent = p.hobbies.slice(0,2).join(' · ');
+  renderChatMessages();
+  document.getElementById('chat-modal').classList.add('open');
+  setTimeout(()=>scrollChat(),100);
+}
+
+function renderChatMessages(){
+  const match = state.matches[currentMatchIdx];
+  const container = document.getElementById('chat-messages');
+  container.innerHTML = match.messages.map(msg=>`
+    <div class="msg ${msg.from==='me'?'me':'them'}">
+      <div class="msg-bubble">${msg.text}</div>
+      <div class="msg-time">${msg.time}</div>
+    </div>
+  `).join('');
+}
+
+function sendMessage(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  const match = state.matches[currentMatchIdx];
+  match.messages.push({from:'me',text,time:timeStr(),read:true});
+  input.value = '';
+  save();
+  renderChatMessages();
+  scrollChat();
+  // Simulate reply after delay
+  const p = FAKE_PROFILES.find(x=>x.id===match.userId);
+  const replies = [
+    `¡Qué interesante! Cuéntame más sobre eso 😊`,
+    `Totalmente de acuerdo. Yo también lo siento así cuando hago ${p.hobbies[0]}.`,
+    `¿Has considerado ir a algún evento de ${p.hobbies[1]}? Hay uno próximamente.`,
+    `Jaja sí! Eso me recuerda una vez que...`,
+    `Me alegra que coincidamos en eso ✨`,
+    `¿Y cuándo empezaste con eso?`,
+  ];
+  setTimeout(()=>{
+    match.messages.push({from:'them',text:replies[Math.floor(Math.random()*replies.length)],time:timeStr(),read:false});
+    save();
+    renderChatMessages();
+    scrollChat();
+    updateChatBadge();
+    renderMatches();
+  }, 1200+Math.random()*1000);
+}
+
+function scrollChat(){
+  const c = document.getElementById('chat-messages');
+  c.scrollTop = c.scrollHeight;
+}
+
+function closeChat(){
+  document.getElementById('chat-modal').classList.remove('open');
+  currentMatchIdx = null;
+}
+
+// ═══════════════════════════════
+//  GROUPS
+// ═══════════════════════════════
+function renderGroups(filter){
+  const user = state.users[state.currentUser];
+  let groups = FAKE_GROUPS;
+  if(filter==='mine') groups = FAKE_GROUPS.filter(g=>state.joinedGroups.includes(g.id));
+  if(filter==='new') groups = FAKE_GROUPS.filter(g=>g.new);
+  const list = document.getElementById('groups-list');
+  if(!groups.length){list.innerHTML='<div class="empty-state"><div class="e-icon">👥</div><h3>Sin grupos aquí</h3><p>Únete a grupos para verlos aquí.</p></div>';return;}
+  list.innerHTML = groups.map(g=>{
+    const joined = state.joinedGroups.includes(g.id);
+    return `<div class="group-card">
+      <div class="group-banner" style="background:linear-gradient(135deg,${g.color}cc,${g.color}66)">${g.emoji}</div>
+      <div class="group-body">
+        <div class="group-name">${g.name}</div>
+        <div class="group-meta">👥 ${g.members + (joined?1:0)} miembros${g.new?' · ✨ Nuevo':''}</div>
+        <div class="group-tags">${g.tags.map(t=>`<span class="gtag">${t}</span>`).join('')}</div>
+        <div class="group-footer">
+          <div class="members-preview">${'🧑👩🧔'.split('').filter((_,i)=>i%1===0).slice(0,3).map(a=>`<div class="member-dot">${a}</div>`).join('')}</div>
+          <button class="join-btn${joined?' joined':''}" onclick="toggleGroup(event,'${g.id}',this)">${joined?'✓ Unido':'Unirme'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleGroup(e,gid,btn){
+  e.stopPropagation();
+  const idx = state.joinedGroups.indexOf(gid);
+  if(idx>-1){state.joinedGroups.splice(idx,1);btn.textContent='Unirme';btn.classList.remove('joined');}
+  else{state.joinedGroups.push(gid);btn.textContent='✓ Unido';btn.classList.add('joined');showToast('¡Te uniste al grupo! 🎉');}
+  save();
+  renderProfile();
+}
+
+function filterGroups(f,el){
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderGroups(f);
+}
+
+// ═══════════════════════════════
+//  EVENTS
+// ═══════════════════════════════
+function renderEvents(){
+  const list = document.getElementById('events-list');
+  list.innerHTML = FAKE_EVENTS.map(ev=>{
+    const going = state.goingEvents.includes(ev.id);
+    return `<div class="event-card">
+      <div class="event-date-side">
+        <span class="event-month">${ev.month}</span>
+        <span class="event-day">${ev.day}</span>
+      </div>
+      <div class="event-body">
+        <div class="event-name">${ev.name}</div>
+        <div class="event-location">📍 ${ev.location}</div>
+        <div class="event-tags">${ev.tags.map(t=>`<span class="htag">${t}</span>`).join('')}</div>
+        <div class="event-footer">
+          <span class="event-attendees">👥 ${ev.attendees+(going?1:0)}/${ev.maxAttendees}</span>
+          <button class="attend-btn${going?' going':''}" onclick="toggleEvent(event,'${ev.id}',this)">${going?'✓ Voy':'Ir'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleEvent(e,eid,btn){
+  e.stopPropagation();
+  const idx = state.goingEvents.indexOf(eid);
+  if(idx>-1){state.goingEvents.splice(idx,1);btn.textContent='Ir';btn.classList.remove('going');}
+  else{state.goingEvents.push(eid);btn.textContent='✓ Voy';btn.classList.add('going');showToast('¡Apuntado al evento! 🗓️');}
+  save();
+  renderEvents();
+}
+
+// ═══════════════════════════════
+//  PROFILE
+// ═══════════════════════════════
+function renderProfile(){
+  const user = state.users[state.currentUser];
+  if(!user) return;
+  document.getElementById('p-avatar').textContent = user.avatar;
+  document.getElementById('p-name').textContent = user.name;
+  document.getElementById('p-username').textContent = `@${user.name.toLowerCase().replace(' ','_')} · ${user.city}`;
+  document.getElementById('p-depth').textContent = `⭐ ${user.depth}`;
+  document.getElementById('ps-matches').textContent = state.matches.length;
+  document.getElementById('ps-hobbies').textContent = user.hobbies.length;
+  document.getElementById('ps-groups').textContent = state.joinedGroups.length;
+  const hg = document.getElementById('p-hobbies');
+  hg.innerHTML = user.hobbies.length
+    ? user.hobbies.map(h=>`<div class="hobby-opt selected">${h}</div>`).join('')
+    : '<span style="color:var(--gray);font-size:0.85rem;">Añade hobbies en tu perfil</span>';
+  document.getElementById('p-bio').textContent = user.bio || 'Sin bio todavía.';
+}
+
+// ═══════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════
+function switchTab(tab){
+  document.querySelectorAll('.tab-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('nav-'+tab).classList.add('active');
+  if(tab==='matches'){renderMatches();}
+  if(tab==='profile'){renderProfile();}
+  if(tab==='groups'){renderGroups('all');}
+  if(tab==='events'){renderEvents();}
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`screen-${id}`).classList.add('active');
+}
+
+// ═══════════════════════════════
+//  HELPERS
+// ═══════════════════════════════
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function resetDemo(){
+  state.matches = [];
+  state.joinedGroups = [];
+  state.goingEvents = [];
+  save();
+  showToast('¡Demo reseteado! ✓');
+  initApp();
+  switchTab('discover');
+}
+
+function timeStr(){
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+</script>
+</body>
+</html>
