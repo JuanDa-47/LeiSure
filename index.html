@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kindred</title>
+<title>LeiSure</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -862,7 +862,7 @@ const FAKE_EVENTS = [
 //  STATE & STORAGE
 // ═══════════════════════════════
 let state = {
-  currentUser: 'demo@kindred.app',
+  currentUser: 'demo@Leisure.app',
   users: {},
   matches: [],
   joinedGroups: [],
@@ -871,12 +871,12 @@ let state = {
 };
 
 function save(){
-  try { localStorage.setItem('kindred_state', JSON.stringify(state)); } catch(e){}
+  try { localStorage.setItem('Leisure_state', JSON.stringify(state)); } catch(e){}
 }
 
 function load(){
   try {
-    const raw = localStorage.getItem('kindred_state');
+    const raw = localStorage.getItem('Leisure_state');
     if(raw){ const saved = JSON.parse(raw); state = {...state, ...saved}; }
   } catch(e){}
 }
@@ -887,15 +887,15 @@ function load(){
 load();
 
 // Always ensure demo user exists
-if(!state.users['demo@kindred.app']){
-  state.users['demo@kindred.app'] = {
+if(!state.users['demo@Leisure.app']){
+  state.users['demo@Leisure.app'] = {
     name:'Tú', city:'Bogotá', avatar:'🧑‍🎨',
     bio:'Explorando el mundo a través de mis pasiones.',
     age:27, hobbies:['Fotografía','Música clásica','Lectura','Cocina','Camping'],
     depth:'Apasionado', goals:['Hacer amigos','Aprender algo nuevo']
   };
 }
-state.currentUser = 'demo@kindred.app';
+state.currentUser = 'demo@Leisure.app';
 
 setTimeout(function(){
   showScreen('app');
